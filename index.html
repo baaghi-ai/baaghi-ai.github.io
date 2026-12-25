@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryFrame: story to video prompts</title>
+<style>
+:root{--bg:#eef1fb;--card:#fff;--ink:#17163a;--line:#c5c9e6;--act:#4b36d6;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#15142b;--card:#201f3f;--ink:#eeefff;--line:#45437a;--act:#a797ff;--on:#15142b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:36rem;margin:auto;padding:1.25rem}
+h1{font-size:2.6rem;line-height:1;margin:.5rem 0}
+label{display:block;font-weight:800;margin:1rem 0 .3rem}
+textarea,input,select{width:100%;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:.7rem}
+button{font:inherit;font-weight:800;background:var(--act);color:var(--on);border:0;border-radius:8px;padding:.7rem 1.1rem;cursor:pointer}
+#make{width:100%;margin-top:1rem}
+.scene{background:var(--card);border-top:10px dashed var(--act);border-radius:8px;padding:1rem;margin-top:1rem}
+.scene h2{margin:0 0 .4rem;font-size:1.1rem}
+.scene p{margin:0 0 .8rem;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>StoryFrame</h1>
+<p>Turn your story into video prompts. Copy each one into Kling or another video AI. Write in English for the best results.</p>
+<label for="story">Your story (one sentence for each scene)</label>
+<textarea id="story" rows="5" placeholder="A pink dragon lands in a rainy valley. A girl walks toward it. The dragon lowers its head."></textarea>
+<label for="hero">Main character’s look</label>
+<input id="hero" placeholder="Young woman, long dark hair, brown wool dress">
+<label for="look">Style</label>
+<select id="look">
+<option value="photorealistic, cinematic film look, soft natural light, detailed textures">Realistic film</option>
+<option value="photorealistic, dark fantasy, moody cloudy light, epic scale">Dark fantasy</option>
+<option value="documentary footage, natural daylight, handheld camera">Documentary</option>
+</select>
+<button id="make">Make prompts</button>
+<div id="out" aria-live="polite"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const shots=['wide shot, slow push in','medium shot, gentle tracking camera','close-up, shallow depth of field'];
+$('make').onclick=()=>{
+  const out=$('out');out.textContent='';
+  const parts=$('story').value.split(/[.!?۔।\n]+/).map(s=>s.trim()).filter(Boolean);
+  if(!parts.length){out.textContent='Write your story first, then tap “Make prompts”.';return}
+  const hero=$('hero').value.trim();
+  parts.forEach((s,i)=>{
+    const text=s+'. '+(hero?'Main character, same in every scene: '+hero+'. ':'')+shots[i%3]+', '+$('look').value+'.';
+    const d=document.createElement('section');d.className='scene';
+    const h=document.createElement('h2');h.textContent='Scene '+(i+1);
+    const p=document.createElement('p');p.textContent=text;
+    const b=document.createElement('button');b.textContent='Copy prompt';
+    b.onclick=()=>{
+      const fail=()=>{getSelection().selectAllChildren(p);b.textContent='Press and hold to copy'};
+      try{navigator.clipboard.writeText(text).then(()=>b.textContent='Copied',fail)}catch(e){fail()}
+    };
+    d.append(h,p,b);out.append(d);
+  });
+};
+</script>
+</body>
+</html>
